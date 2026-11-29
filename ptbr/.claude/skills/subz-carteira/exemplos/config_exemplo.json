@@ -1,0 +1,38 @@
+{
+  "data_referencia": "2026-11-26",
+  "bases": [
+    {
+      "arquivo": "dados/crm_export.xlsx",
+      "id": "ID da Conta",
+      "colunas": {
+        "Empresa": "empresa",
+        "Plano": "plano",
+        "MRR (R$)": "mrr",
+        "Data de Renovação": "data_renovacao",
+        "Logins (últimos 30d)": "uso_atual",
+        "Logins (30d anteriores)": "uso_anterior",
+        "Funcionalidades Ativas": "features_ativas"
+      }
+    },
+    {
+      "arquivo": "dados/tickets.xlsx",
+      "id": "Conta",
+      "preencher_vazio": 0,
+      "colunas": {
+        "Tickets Abertos": "tickets_abertos",
+        "Tickets Alta Prioridade": "tickets_alta_prioridade",
+        "Tempo Médio Resolução (h)": "tempo_medio_resolucao_h"
+      }
+    }
+  ],
+  "sinais": {
+    "queda_de_uso":     {"coluna": "variacao_uso",            "peso": 30, "alto_e_bom": true},
+    "baixa_adocao":     {"coluna": "features_ativas",         "peso": 20, "alto_e_bom": true},
+    "tickets_abertos":  {"coluna": "tickets_abertos",         "peso": 15, "alto_e_bom": false},
+    "tickets_urgentes": {"coluna": "tickets_alta_prioridade", "peso": 20, "alto_e_bom": false},
+    "suporte_lento":    {"coluna": "tempo_medio_resolucao_h", "peso": 15, "alto_e_bom": false}
+  },
+  "limiar_amarelo": 0.0,
+  "limiar_vermelho": 0.75,
+  "janela_renovacao_dias": 75
+}

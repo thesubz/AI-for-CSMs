@@ -1,0 +1,39 @@
+{
+  "reference_date": "2026-11-26",
+  "date_format": null,
+  "sources": [
+    {
+      "file": "data/crm_export.xlsx",
+      "id": "Account ID",
+      "columns": {
+        "Company": "company",
+        "Plan": "plan",
+        "MRR ($)": "mrr",
+        "Renewal Date": "renewal_date",
+        "Logins (last 30d)": "usage_current",
+        "Logins (previous 30d)": "usage_previous",
+        "Active Features": "active_features"
+      }
+    },
+    {
+      "file": "data/tickets.xlsx",
+      "id": "Account",
+      "fill_missing": 0,
+      "columns": {
+        "Open Tickets": "open_tickets",
+        "High Priority Tickets": "high_priority_tickets",
+        "Avg Resolution Time (h)": "avg_resolution_h"
+      }
+    }
+  ],
+  "signals": {
+    "usage_drop":     {"column": "usage_change",          "weight": 30, "higher_is_better": true},
+    "low_adoption":   {"column": "active_features",       "weight": 20, "higher_is_better": true},
+    "open_tickets":   {"column": "open_tickets",          "weight": 15, "higher_is_better": false},
+    "urgent_tickets": {"column": "high_priority_tickets", "weight": 20, "higher_is_better": false},
+    "slow_support":   {"column": "avg_resolution_h",      "weight": 15, "higher_is_better": false}
+  },
+  "yellow_threshold": 0.0,
+  "red_threshold": 0.75,
+  "renewal_window_days": 75
+}
