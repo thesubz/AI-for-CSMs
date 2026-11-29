@@ -8,17 +8,17 @@ From a CRM export to the list of accounts to act on this week: a Jupyter Noteboo
 
 ## Escolha o idioma · Choose your language
 
-| | |
-|---|---|
-| 🇧🇷 **[Português → `ptbr/`](ptbr/README.md)** | notebook, dados de exemplo e a skill `subz-carteira` |
-| 🇺🇸 **[English → `en/`](en/README.md)** | notebook, sample data and the `subz-portfolio` skill |
+| | 1. Guia · Guide | 2. Skill para o Claude.ai | 3. Notebook no Colab |
+|---|---|---|---|
+| 🇧🇷 **Português** | **[Comece aqui → `ptbr/`](ptbr/README.md)** | [subz-carteira.zip](https://github.com/thesubz/AI-for-CSMs/raw/main/ptbr/subz-carteira.zip) | [Abrir no Colab](https://colab.research.google.com/github/thesubz/AI-for-CSMs/blob/main/ptbr/health_score_passo_a_passo.ipynb) |
+| 🇺🇸 **English** | **[Start here → `en/`](en/README.md)** | [subz-portfolio.zip](https://github.com/thesubz/AI-for-CSMs/raw/main/en/subz-portfolio.zip) | [Open in Colab](https://colab.research.google.com/github/thesubz/AI-for-CSMs/blob/main/en/health_score_step_by_step.ipynb) |
 
-Cada pasta funciona sozinha. Each folder works on its own.
+Cada pasta funciona sozinha e o guia de cada uma explica como instalar a skill em 2 minutos. Each folder works on its own, and its guide shows how to install the skill in 2 minutes.
 
 ```
 AI-for-CSMs/
-├── ptbr/   health_score_passo_a_passo.ipynb · dados/ · .claude/skills/subz-carteira/
-└── en/     health_score_step_by_step.ipynb  · data/  · .claude/skills/subz-portfolio/
+├── ptbr/   subz-carteira.zip  · health_score_passo_a_passo.ipynb · dados/ · .claude/skills/subz-carteira/
+└── en/     subz-portfolio.zip · health_score_step_by_step.ipynb  · data/  · .claude/skills/subz-portfolio/
 ```
 
 ---

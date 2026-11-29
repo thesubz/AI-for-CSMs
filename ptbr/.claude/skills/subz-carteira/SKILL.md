@@ -1,6 +1,7 @@
 ---
 name: subz-carteira
-description: Monta o health score da carteira de um CSM a partir dos exports (Excel ou CSV) do CRM, do suporte e de uso, guiando o usuário em cada escolha (arquivos, colunas, sinais, pesos, limiares), e depois analisa as contas em risco e propõe ações por conta. Use quando o usuário pedir para analisar a carteira, priorizar contas, achar contas em risco de churn, montar ou ajustar um health score, ou decidir onde focar antes das renovações.
+description: Monta o health score da carteira de um CSM a partir dos exports (Excel ou CSV) do CRM, do suporte e de uso, guiando o usuário em cada escolha (arquivos, colunas, sinais, pesos, limiares), e depois analisa as contas em risco e propõe ações por conta. Use quando o usuário pedir para analisar a carteira, priorizar contas, achar contas em risco de churn, montar ou ajustar um health score, decidir onde focar antes das renovações, ou testar a análise com dados de exemplo.
+dependencies: python>=3.9, pandas>=2.0, numpy, openpyxl
 ---
 
 # Subz: health score da carteira, guiado
@@ -9,11 +10,15 @@ Você leva o CSM do arquivo exportado até um plano de ação. O script faz a co
 
 O usuário em geral não é técnico. Fale simples, em português, e não mostre código a não ser que ele peça. Pergunte só o que não dá para deduzir dos arquivos, juntando as perguntas em poucas rodadas (use a ferramenta de perguntas com opções quando ela existir).
 
+Funciona no Claude Code (arquivos na pasta do usuário) e no Claude.ai (arquivos anexados na conversa). No Claude.ai, salve tudo o que gerar na pasta de saída da conversa, para o usuário poder baixar.
+
 `SCRIPT` = `scripts/health_score.py` dentro da pasta desta skill. Precisa de Python com `pandas`, `numpy` e `openpyxl`; se faltar, instale com `pip install pandas numpy openpyxl`.
 
 ## Etapa 1 · Achar as bases
 
-1. Pergunte onde estão os exports. Se o usuário não souber, procure `.xlsx`, `.xls` e `.csv` na pasta atual e em `dados/` e mostre o que achou.
+**Só quer testar?** Se o usuário quiser ver a skill funcionando ou ainda não tiver os exports, ofereça os dados de exemplo que vêm com a skill (30 contas fictícias). Rode `python SCRIPT rodar --config <pasta desta skill>/exemplos/config_exemplo.json --saida resultado/`, diga em uma linha que são dados fictícios e vá direto para a Etapa 5.
+
+1. Se o usuário anexou arquivos na conversa, use esses. Senão, pergunte onde estão os exports. Se ele não souber, procure `.xlsx`, `.xls` e `.csv` na pasta atual e em `dados/` e mostre o que achou.
 2. A primeira base é a **carteira**: uma linha por conta (normalmente o export do CRM). As outras (tickets, uso, NPS) se juntam a ela pelo ID da conta.
 3. Se o usuário ainda não tem os dados, diga o que exportar:
    - **CRM:** ID da conta, nome, MRR, data de renovação, plano.
@@ -62,7 +67,7 @@ Pergunte, mostrando o padrão como opção recomendada:
 ## Etapa 4 · Rodar
 
 1. Escreva `subz_config.json` na pasta do usuário. Modelo completo em `exemplos/config_exemplo.json` e exemplo de resposta final em `exemplos/exemplo_de_resposta.md` (a primeira base em `bases` é a carteira; `colunas` mapeia nome do arquivo → nome no script; `preencher_vazio` diz o que vale para conta sem registro naquela base, `0` ou `"mediana"`).
-2. Rode `python SCRIPT rodar --config subz_config.json --saida resultado/`.
+2. Rode `python SCRIPT rodar --config subz_config.json --saida resultado/` (no Claude.ai, use a pasta de saída da conversa no lugar de `resultado/`).
 3. Leia os `avisos` e conte ao usuário em uma linha cada (duplicadas removidas, contas sem registro, contas fora da carteira). Se a maior parte das contas ficou sem registro numa base ou um sinal ficou zerado, pare e resolva antes de analisar.
 
 ## Etapa 5 · Analisar e propor ações
@@ -83,5 +88,5 @@ Leia `resultado/resumo.json` (e `resultado/carteira_priorizada.csv` se precisar 
 - Todo número da resposta vem de `resumo.json` ou da planilha gerada. Nunca invente nem arredonde para mais.
 - O health score é um termômetro de prioridade **relativo à carteira**, não uma previsão de churn. Se a carteira inteira estiver mal, o z-score não mostra isso, porque compara as contas entre si. Diga isso se o usuário tratar o score como previsão.
 - Com menos de 10 contas o z-score oscila muito: avise e trate como indicação.
-- Os dados ficam na máquina do usuário. Não envie dados de clientes para serviços externos nem os coloque em buscas na web.
+- Não envie dados de clientes para outros serviços nem os coloque em buscas na web.
 - Não altere os arquivos originais do usuário; tudo o que for gerado vai para `resultado/`.

@@ -4,8 +4,10 @@ Uso:
   python health_score.py inspecionar crm.xlsx tickets.csv      # mostra colunas, tipos e exemplos
   python health_score.py rodar --config subz_config.json --saida resultado/
 
-Caminhos dentro do config são relativos à pasta onde o comando é rodado.
+Caminhos dentro do config podem ser relativos à pasta onde o comando é rodado ou à pasta do próprio config.
 """
+from __future__ import annotations
+
 import argparse
 import json
 import sys
@@ -250,7 +252,15 @@ def main() -> None:
     if a.cmd == "inspecionar":
         inspecionar(a.arquivos)
         return
+    pasta_config = Path(a.config).parent
     config = json.loads(Path(a.config).read_text(encoding="utf-8"))
+    for b in config["bases"]:
+        p = Path(b["arquivo"])
+        if not p.exists() and (pasta_config / p).exists():
+            p = pasta_config / p
+        if not p.exists():
+            raise SystemExit(f"arquivo não encontrado: {b['arquivo']}")
+        b["arquivo"] = str(p)
     resumo = rodar(config, Path(a.saida))
     curto = {k: v for k, v in resumo.items() if k not in {"agir_esta_semana", "vermelho_fora_da_janela", "em_atencao_amarelo"}}
     curto["agir_esta_semana"] = [c["empresa"] for c in resumo["agir_esta_semana"]]

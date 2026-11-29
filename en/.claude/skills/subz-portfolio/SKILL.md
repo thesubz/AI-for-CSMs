@@ -1,6 +1,7 @@
 ---
 name: subz-portfolio
-description: Builds a CSM's portfolio health score from their exports (Excel or CSV) from the CRM, support and product usage, guiding the user through every choice (files, columns, signals, weights, thresholds), then analyzes the at-risk accounts and proposes an action for each one. Use when the user asks to analyze their book of business or portfolio, prioritize accounts, find accounts at risk of churn, build or tune a health score, or decide where to focus before renewals.
+description: Builds a CSM's portfolio health score from their exports (Excel or CSV) from the CRM, support and product usage, guiding the user through every choice (files, columns, signals, weights, thresholds), then analyzes the at-risk accounts and proposes an action for each one. Use when the user asks to analyze their book of business or portfolio, prioritize accounts, find accounts at risk of churn, build or tune a health score, decide where to focus before renewals, or try the analysis on sample data.
+dependencies: python>=3.9, pandas>=2.0, numpy, openpyxl
 ---
 
 # Subz: guided portfolio health score
@@ -9,11 +10,15 @@ You take the CSM from an exported file to an action plan. The script does the ma
 
 The user is usually not technical. Keep it simple and don't show code unless they ask. Only ask what you can't infer from the files, and group questions into a few rounds (use the multiple-choice question tool when it exists).
 
+It works in Claude Code (files in the user's folder) and in Claude.ai (files attached to the conversation). In Claude.ai, save everything you generate to the conversation's output folder, so the user can download it.
+
 `SCRIPT` = `scripts/health_score.py` inside this skill's folder. It needs Python with `pandas`, `numpy` and `openpyxl`; if any is missing, install with `pip install pandas numpy openpyxl`.
 
 ## Step 1 · Find the data
 
-1. Ask where the exports are. If the user doesn't know, look for `.xlsx`, `.xls` and `.csv` files in the current folder and in `data/` and show what you found.
+**Just want to try it?** If the user wants to see the skill working or doesn't have the exports yet, offer the sample data that ships with the skill (30 fictional accounts). Run `python SCRIPT run --config <this skill's folder>/examples/config_example.json --output results/`, say in one line that the data is fictional and go straight to Step 5.
+
+1. If the user attached files to the conversation, use those. Otherwise, ask where the exports are. If they don't know, look for `.xlsx`, `.xls` and `.csv` files in the current folder and in `data/` and show what you found.
 2. The first source is the **portfolio**: one row per account (usually the CRM export). The others (tickets, usage, NPS) are joined to it by account ID.
 3. If the user doesn't have the data yet, tell them what to export:
    - **CRM:** account ID, name, MRR, renewal date, plan.
@@ -63,7 +68,7 @@ Ask, showing the default as the recommended option:
 ## Step 4 · Run
 
 1. Write `subz_config.json` in the user's folder. Full template in `examples/config_example.json` and a sample final answer in `examples/example_response.md` (the first entry in `sources` is the portfolio; `columns` maps file column → script name; `fill_missing` says what an account with no record in that source gets, `0` or `"median"`).
-2. Run `python SCRIPT run --config subz_config.json --output results/`.
+2. Run `python SCRIPT run --config subz_config.json --output results/` (in Claude.ai, use the conversation's output folder instead of `results/`).
 3. Read the `warnings` and tell the user about each in one line (duplicates removed, accounts with no record, accounts outside the portfolio). If most accounts had no record in a source or a signal came out flat, stop and fix it before analyzing.
 
 ## Step 5 · Analyze and propose actions
@@ -84,5 +89,5 @@ Read `results/summary.json` (and `results/prioritized_portfolio.csv` if you need
 - Every number in the answer comes from `summary.json` or the generated spreadsheet. Never make up or round numbers up.
 - The health score is a priority thermometer **relative to the portfolio**, not a churn prediction. If the whole portfolio is in bad shape, the z-score won't show it, because it compares accounts with each other. Say so if the user treats the score as a prediction.
 - With fewer than 10 accounts the z-score swings a lot: warn the user and treat it as a hint.
-- Data stays on the user's machine. Don't send customer data to external services or put it in web searches.
+- Don't send customer data to other services or put it in web searches.
 - Don't change the user's original files; everything generated goes to `results/`.

@@ -2,7 +2,7 @@
   "data_referencia": "2026-11-26",
   "bases": [
     {
-      "arquivo": "dados/crm_export.xlsx",
+      "arquivo": "crm_export.xlsx",
       "id": "ID da Conta",
       "colunas": {
         "Empresa": "empresa",
@@ -15,7 +15,7 @@
       }
     },
     {
-      "arquivo": "dados/tickets.xlsx",
+      "arquivo": "tickets.xlsx",
       "id": "Conta",
       "preencher_vazio": 0,
       "colunas": {

@@ -4,8 +4,10 @@ Usage:
   python health_score.py inspect crm.xlsx tickets.csv      # shows columns, types and sample values
   python health_score.py run --config subz_config.json --output results/
 
-Paths inside the config are relative to the folder the command is run from.
+Paths inside the config can be relative to the folder the command is run from or to the config's own folder.
 """
+from __future__ import annotations
+
 import argparse
 import json
 import re
@@ -265,7 +267,15 @@ def main() -> None:
     if a.cmd == "inspect":
         inspect(a.files)
         return
+    config_dir = Path(a.config).parent
     config = json.loads(Path(a.config).read_text(encoding="utf-8"))
+    for src in config["sources"]:
+        p = Path(src["file"])
+        if not p.exists() and (config_dir / p).exists():
+            p = config_dir / p
+        if not p.exists():
+            raise SystemExit(f"file not found: {src['file']}")
+        src["file"] = str(p)
     summary = run(config, Path(a.output))
     short = {k: v for k, v in summary.items() if k not in {"act_this_week", "red_outside_window", "yellow_watchlist"}}
     short["act_this_week"] = [c["company"] for c in summary["act_this_week"]]
